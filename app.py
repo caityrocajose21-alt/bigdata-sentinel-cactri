@@ -139,30 +139,30 @@ def render_dashboard():
         c1, c2 = st.columns([3, 2])
         with c1:
             st.markdown('<div class="sx-section">Alertas por día y nivel de riesgo</div>', unsafe_allow_html=True)
-            st.plotly_chart(charts.alerts_per_day(alerts), use_container_width=True)
+            st.plotly_chart(charts.alerts_per_day(alerts), use_container_width=True, key="dashboard_alerts_per_day")
         with c2:
             st.markdown('<div class="sx-section">Alertas por regla</div>', unsafe_allow_html=True)
-            st.plotly_chart(charts.alerts_by_rule(alerts), use_container_width=True)
+            st.plotly_chart(charts.alerts_by_rule(alerts), use_container_width=True, key="dashboard_alerts_by_rule")
 
         c3, c4, c5 = st.columns(3)
         with c3:
             st.markdown('<div class="sx-section">Por producto</div>', unsafe_allow_html=True)
-            st.plotly_chart(charts.bar_h(alerts["product"].value_counts()), use_container_width=True)
+            st.plotly_chart(charts.bar_h(alerts["product"].value_counts()), use_container_width=True, key="dashboard_alerts_by_product")
         with c4:
             st.markdown('<div class="sx-section">Por localidad del Beni</div>', unsafe_allow_html=True)
-            st.plotly_chart(charts.bar_h(alerts["city"].value_counts()), use_container_width=True)
+            st.plotly_chart(charts.bar_h(alerts["city"].value_counts()), use_container_width=True, key="dashboard_alerts_by_city")
         with c5:
             st.markdown('<div class="sx-section">Por canal</div>', unsafe_allow_html=True)
             st.plotly_chart(charts.donut(alerts["method"].value_counts(), f"{fmt_int(len(alerts))} alertas"),
-                            use_container_width=True)
+                            use_container_width=True, key="dashboard_alerts_by_method")
 
         c6, c7 = st.columns([3, 2])
         with c6:
             st.markdown('<div class="sx-section">Por hora del día</div>', unsafe_allow_html=True)
-            st.plotly_chart(charts.by_hour(alerts), use_container_width=True)
+            st.plotly_chart(charts.by_hour(alerts), use_container_width=True, key="dashboard_alerts_by_hour")
         with c7:
             st.markdown('<div class="sx-section">Por tipo de operación</div>', unsafe_allow_html=True)
-            st.plotly_chart(charts.bar_h(alerts["tx_type"].value_counts()), use_container_width=True)
+            st.plotly_chart(charts.bar_h(alerts["tx_type"].value_counts()), use_container_width=True, key="dashboard_alerts_by_tx_type")
 
         st.markdown('<div class="sx-section">Las alertas más críticas</div>', unsafe_allow_html=True)
         st.markdown(ui.alert_feed(alerts, 6), unsafe_allow_html=True)
@@ -235,7 +235,7 @@ def render_alerts():
                 )
             with d2:
                 hist = df[df["account_id"] == row["account_id"]]
-                st.plotly_chart(charts.account_history(hist, highlight_id=pick), use_container_width=True)
+                st.plotly_chart(charts.account_history(hist, highlight_id=pick), use_container_width=True, key="alert_account_history")
 
 
 SCENARIOS = {
@@ -303,10 +303,10 @@ def render_sim():
                 st.markdown(ui.ticket(sim["amount"], sim["method"], sim["city"], sim["product"], sim["tx_type"],
                                       out.final, out.flagged), unsafe_allow_html=True)
             with t2:
-                st.plotly_chart(charts.gauge(int(out.final["score"]), str(out.final["level"])), use_container_width=True)
+                st.plotly_chart(charts.gauge(int(out.final["score"]), str(out.final["level"])), use_container_width=True, key="simulation_risk_gauge")
                 flags = {lab: bool(out.final.get(col, False)) for col, lab in RULES.items() if col != "flag_ml"}
                 st.markdown("".join(f"{'🔴' if v else '🟢'} {name}<br>" for name, v in flags.items()), unsafe_allow_html=True)
-            st.plotly_chart(charts.account_history(out.history, out.new_rows), use_container_width=True)
+            st.plotly_chart(charts.account_history(out.history, out.new_rows), use_container_width=True, key="simulation_account_history")
 
 
 def render_engine():
@@ -334,7 +334,7 @@ Nivel **Alto** ≥ {c.high_cut} puntos · **Medio** ≥ {c.medium_cut} · **Bajo
 """)
     with e2:
         st.markdown('<div class="sx-section">Cobertura sobre anomalías inyectadas</div>', unsafe_allow_html=True)
-        st.plotly_chart(charts.coverage(A.evaluation), use_container_width=True)
+        st.plotly_chart(charts.coverage(A.evaluation), use_container_width=True, key="engine_detection_coverage")
         st.caption("Cada barra mide si la regla correspondiente marcó la anomalía que le tocaba. En ráfagas y "
                    "fraccionamientos solo se marca desde la N-ésima operación, por eso la cobertura es parcial.")
 
@@ -447,7 +447,7 @@ def render_cases():
         )
     with d2:
         hist = df[df["account_id"] == row["account_id"]]
-        st.plotly_chart(charts.account_history(hist, highlight_id=pick), use_container_width=True)
+        st.plotly_chart(charts.account_history(hist, highlight_id=pick), use_container_width=True, key="case_account_history")
 
     targets = allowed_targets(role, row["status"])
     if targets:
@@ -511,7 +511,7 @@ def render_summary():
     recent = alerts[alerts["timestamp"] >= days[-1]]
     if len(recent):
         st.markdown('<div class="sx-section">Alertas de los últimos 14 días</div>', unsafe_allow_html=True)
-        st.plotly_chart(charts.alerts_per_day(recent), use_container_width=True)
+        st.plotly_chart(charts.alerts_per_day(recent), use_container_width=True, key="daily_summary_alerts_per_day")
     if len(a_day):
         st.markdown('<div class="sx-section">Alertas más críticas del día</div>', unsafe_allow_html=True)
         st.markdown(ui.alert_feed(a_day, 5), unsafe_allow_html=True)
